@@ -1,0 +1,12 @@
+{
+  "name": "antigravity-aura",
+  "displayName": "Antigravity Aura",
+  "version": "1.0.0",
+  "description": "Control the zero-touch Antigravity Aura opening animation and dynamic wallpaper companion directly from chat.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "重播一下 Antigravity 开场动画",
+    "把动态壁纸切换成苍星持剑女神，透明度调到 22%",
+    "把特效强度调到 Extra High"
+  ]
+}

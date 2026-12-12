@@ -1,0 +1,16 @@
+# Build outputs & runtime state (keep personal paths/backups out of Git!)
+AntigravityAura.exe
+config.json
+error.log
+backup/
+dist/
+*.zip
+*.log
+
+# IDE / OS junk
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
+__pycache__/
+*.pyc
