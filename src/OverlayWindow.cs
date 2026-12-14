@@ -61,6 +61,8 @@ namespace AntigravityAura
             Topmost = false;
             ResizeMode = ResizeMode.NoResize;
             ShowActivated = false;
+            UseLayoutRounding = true;
+            SnapsToDevicePixels = true;
 
             var root = new Grid();
             root.Background = Brushes.Transparent;
@@ -88,6 +90,7 @@ namespace AntigravityAura
                 Visibility = Visibility.Collapsed,
                 IsHitTestVisible = false
             };
+            RenderOptions.SetBitmapScalingMode(_imageLayer, BitmapScalingMode.HighQuality);
             root.Children.Add(_imageLayer);
 
             // Layer 3: Built-in 60FPS Procedural Visual Canvas
@@ -273,7 +276,7 @@ namespace AntigravityAura
             string t = (_config.Theme == "custom") ? "crimson" : _config.Theme;
             _visualCanvas.Theme = t;
             _visualCanvas.IntroElapsed = 0;
-            _visualCanvas.IntroDuration = t == "twinstars" ? 7.5 : (t == "moonlight" ? 6.2 : (t == "aurora" ? 5.4 : 7.2));
+            _visualCanvas.IntroDuration = t == "twinstars" ? 7.5 : (t == "moonlight" ? 7.4 : (t == "aurora" ? 5.6 : 7.2));
             _visualCanvas.IsIntroPlaying = true;
         }
 
