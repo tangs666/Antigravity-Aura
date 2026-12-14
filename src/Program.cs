@@ -35,6 +35,7 @@ namespace AntigravityAura
         private AuraConfig _config;
         private OverlayWindow _overlay;
         private ControlPanelWindow _panel;
+        private CdpTranslator _translator;
         private WinForms.NotifyIcon _trayIcon;
         private TcpListener _tcpListener;
         private Thread _httpThread;
@@ -126,6 +127,12 @@ namespace AntigravityAura
                 }
                 string extraArgs = string.Join(" ", extraList.ToArray());
 
+                if (cfg.ChineseUiEnabled && extraArgs.IndexOf("--remote-debugging-port", StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    string cdpFlag = "--remote-debugging-port=" + cfg.CdpPort;
+                    extraArgs = string.IsNullOrEmpty(extraArgs) ? cdpFlag : (cdpFlag + " " + extraArgs);
+                }
+
                 bool hasVisibleWindow = Win32Interop.FindAntigravityWindow((uint)Process.GetCurrentProcess().Id) != IntPtr.Zero;
                 if ((!hasVisibleWindow || extraArgs.Length > 0) &&
                     !string.IsNullOrEmpty(cfg.AntigravityPath) &&
@@ -150,7 +157,10 @@ namespace AntigravityAura
             AutoStartHelper.SyncRegistry(false);
 
             _overlay = new OverlayWindow(_config, _instantSplash);
-            _panel = new ControlPanelWindow(_config, _overlay, ExitApp);
+            _translator = new CdpTranslator(_config);
+            _translator.Start();
+
+            _panel = new ControlPanelWindow(_config, _overlay, _translator, ExitApp);
             _overlay.ConfigMutated += () =>
             {
                 if (_panel != null) _panel.SyncFromConfig();
@@ -181,8 +191,8 @@ namespace AntigravityAura
             menu.Items.Add(new WinForms.ToolStripSeparator());
             menu.Items.Add("主题：♥ 绯瞳动漫女神", null, (s, e) => SetThemeFromTray("crimson"));
             menu.Items.Add("主题：✦ 苍星持剑女神", null, (s, e) => SetThemeFromTray("twinstars"));
-            menu.Items.Add("主题：◈ 纯粹深空星辰", null, (s, e) => SetThemeFromTray("aurora"));
-            menu.Items.Add("主题：☾ 深海月光锦鲤", null, (s, e) => SetThemeFromTray("moonlight"));
+            menu.Items.Add("主题：◈ 纯粹流光星河", null, (s, e) => SetThemeFromTray("aurora"));
+            menu.Items.Add("主题：☾ 黑洞视界奇点", null, (s, e) => SetThemeFromTray("moonlight"));
             menu.Items.Add(new WinForms.ToolStripSeparator());
             menu.Items.Add("✕ 退出 Antigravity Aura", null, (s, e) => Dispatcher.Invoke(new Action(ExitApp)));
 
@@ -444,6 +454,14 @@ namespace AntigravityAura
                                         _config.Save();
                                     }
                                     break;
+                                case "set_chinese_ui":
+                                    if (cmd.Enabled.HasValue)
+                                    {
+                                        _config.ChineseUiEnabled = cmd.Enabled.Value;
+                                        _config.Save();
+                                        if (_translator != null) _translator.NotifyConfigChanged();
+                                    }
+                                    break;
                                 case "reset_custom":
                                     _config.CustomIntroPath = "";
                                     _config.CustomWallpaperPath = "";
@@ -486,6 +504,7 @@ namespace AntigravityAura
         private void ExitApp()
         {
             _running = false;
+            try { if (_translator != null) _translator.Stop(); } catch { }
             try { if (_tcpListener != null) _tcpListener.Stop(); } catch { }
             try
             {

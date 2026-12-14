@@ -172,9 +172,11 @@ namespace AntigravityAura
     {
         private readonly AuraConfig _config;
         private readonly OverlayWindow _overlay;
+        private readonly CdpTranslator _translator;
         private readonly Action _onExit;
 
         private TextBlock _statusLabel;
+        private TextBlock _zhStatusLabel;
         private GlowingParticleSlider _levelSlider;
         private TextBlock _levelValue;
         private GlowingParticleSlider _opacitySlider;
@@ -183,6 +185,7 @@ namespace AntigravityAura
         private Slider _piggyYSlider;
         private CheckBox _enabledCheck;
         private CheckBox _introCheck;
+        private CheckBox _chineseUiCheck;
         private CheckBox _exitWithAgCheck;
         private CheckBox _piggyCheck;
         private CheckBox _fallbackCheck;
@@ -192,10 +195,11 @@ namespace AntigravityAura
         private Button _btnMoonlight;
         private bool _updatingUi = false;
 
-        public ControlPanelWindow(AuraConfig config, OverlayWindow overlay, Action onExit)
+        public ControlPanelWindow(AuraConfig config, OverlayWindow overlay, CdpTranslator translator, Action onExit)
         {
             _config = config;
             _overlay = overlay;
+            _translator = translator;
             _onExit = onExit;
 
             Title = "AntigravityAura 控制面板";
@@ -257,9 +261,9 @@ namespace AntigravityAura
             stack.Children.Add(MakeLabel("炫彩视觉主题"));
             var themeStack = new StackPanel { Margin = new Thickness(0, 4, 0, 5) };
             _btnCrimson = MakeThemeRow("♥  绯瞳动漫女神", "Crimson Heart", Color.FromRgb(251, 113, 133), Color.FromRgb(225, 29, 72), "crimson");
-            _btnTwinStars = MakeThemeRow("✦  苍星持剑女神", "Star Blade", Color.FromRgb(125, 211, 252), Color.FromRgb(129, 140, 248), "twinstars");
-            _btnAurora = MakeThemeRow("◈  纯粹深空星辰", "Pure Stars", Color.FromRgb(147, 197, 253), Color.FromRgb(192, 132, 252), "aurora");
-            _btnMoonlight = MakeThemeRow("☾  深海月光锦鲤", "Deep Glow", Color.FromRgb(56, 189, 248), Color.FromRgb(99, 102, 241), "moonlight");
+            _btnTwinStars = MakeThemeRow("✦  苍星持剑女神", "4K Star Blade", Color.FromRgb(125, 211, 252), Color.FromRgb(129, 140, 248), "twinstars");
+            _btnAurora = MakeThemeRow("◈  纯粹流光星河", "Pure Milky Way", Color.FromRgb(147, 197, 253), Color.FromRgb(192, 132, 252), "aurora");
+            _btnMoonlight = MakeThemeRow("☾  黑洞视界奇点", "Event Horizon", Color.FromRgb(251, 191, 36), Color.FromRgb(56, 189, 248), "moonlight");
             themeStack.Children.Add(_btnCrimson);
             themeStack.Children.Add(_btnTwinStars);
             themeStack.Children.Add(_btnAurora);
@@ -434,6 +438,29 @@ namespace AntigravityAura
             });
             stack.Children.Add(_introCheck);
 
+            var zhRow = new DockPanel();
+            _chineseUiCheck = MakeToggle("🈶 表层无损中文汉化（零改核心）", (val) =>
+            {
+                _config.ChineseUiEnabled = val;
+                _config.Save();
+                if (_translator != null) _translator.NotifyConfigChanged();
+                SyncFromConfig();
+            });
+            DockPanel.SetDock(_chineseUiCheck, Dock.Left);
+            zhRow.Children.Add(_chineseUiCheck);
+
+            _zhStatusLabel = new TextBlock
+            {
+                Text = "",
+                Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)),
+                FontFamily = new FontFamily("Microsoft YaHei UI"),
+                FontSize = 10.5,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Right
+            };
+            zhRow.Children.Add(_zhStatusLabel);
+            stack.Children.Add(zhRow);
+
             _exitWithAgCheck = MakeToggle("关闭 Antigravity 时自动退出动画程序", (val) =>
             {
                 _config.ExitWithAntigravity = val;
@@ -530,9 +557,29 @@ namespace AntigravityAura
             _updatingUi = true;
             _enabledCheck.IsChecked = _config.Enabled;
             _introCheck.IsChecked = _config.IntroEnabled;
+            _chineseUiCheck.IsChecked = _config.ChineseUiEnabled;
             _exitWithAgCheck.IsChecked = _config.ExitWithAntigravity;
             _piggyCheck.IsChecked = _config.PiggyEnabled;
             _fallbackCheck.IsChecked = _config.FullscreenFallback;
+
+            if (_zhStatusLabel != null)
+            {
+                if (!_config.ChineseUiEnabled)
+                {
+                    _zhStatusLabel.Text = "已关闭";
+                    _zhStatusLabel.Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184));
+                }
+                else if (_translator != null && _translator.IsConnected)
+                {
+                    _zhStatusLabel.Text = "● 已生效";
+                    _zhStatusLabel.Foreground = new SolidColorBrush(Color.FromRgb(74, 222, 128));
+                }
+                else
+                {
+                    _zhStatusLabel.Text = "重启后生效";
+                    _zhStatusLabel.Foreground = new SolidColorBrush(Color.FromRgb(251, 191, 36));
+                }
+            }
 
             _levelSlider.SetValueSilent(_config.EffectLevel);
             UpdateLevelBadge(_config.EffectLevel);

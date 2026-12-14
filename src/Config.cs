@@ -62,6 +62,8 @@ namespace AntigravityAura
         [DataMember] public bool AutoStartWithWindows { get; set; }
         [DataMember] public string AntigravityPath { get; set; }
         [DataMember] public bool ExitWithAntigravity { get; set; }
+        [DataMember] public bool ChineseUiEnabled { get; set; }
+        [DataMember] public int CdpPort { get; set; }
 
         public AuraConfig()
         {
@@ -83,6 +85,8 @@ namespace AntigravityAura
             AutoStartWithWindows = false;
             AntigravityPath = GetDefaultAntigravityPath();
             ExitWithAntigravity = true;
+            ChineseUiEnabled = true;
+            CdpPort = 19222;
         }
 
         public static string GetDefaultAntigravityPath()
@@ -126,6 +130,8 @@ namespace AntigravityAura
                         if (json.IndexOf("PiggyX", StringComparison.Ordinal) < 0) { cfg.PiggyX = 0.78; needsSave = true; }
                         if (json.IndexOf("PiggyY", StringComparison.Ordinal) < 0) { cfg.PiggyY = 0.80; needsSave = true; }
                         if (json.IndexOf("ExitWithAntigravity", StringComparison.Ordinal) < 0) { cfg.ExitWithAntigravity = true; needsSave = true; }
+                        if (json.IndexOf("ChineseUiEnabled", StringComparison.Ordinal) < 0) { cfg.ChineseUiEnabled = true; needsSave = true; }
+                        if (json.IndexOf("CdpPort", StringComparison.Ordinal) < 0) { cfg.CdpPort = 19222; needsSave = true; }
                         if (string.IsNullOrEmpty(cfg.AntigravityPath) || cfg.AntigravityPath.IndexOf("sandbox.", StringComparison.OrdinalIgnoreCase) >= 0) { cfg.AntigravityPath = GetDefaultAntigravityPath(); needsSave = true; }
                         if (cfg.AutoStartWithWindows) { cfg.AutoStartWithWindows = false; needsSave = true; }
                         cfg.Normalize();
@@ -155,6 +161,7 @@ namespace AntigravityAura
             if (IntroSubtitle1 == null) IntroSubtitle1 = "Where twin stars align, my blades carve a new horizon.";
             if (IntroSubtitle2 == null) IntroSubtitle2 = "Ready to rewrite the universe?";
             if (string.IsNullOrEmpty(AntigravityPath) || AntigravityPath.IndexOf("sandbox.", StringComparison.OrdinalIgnoreCase) >= 0) AntigravityPath = GetDefaultAntigravityPath();
+            if (CdpPort <= 1024 || CdpPort > 65535) CdpPort = 19222;
             AutoStartWithWindows = false;
         }
 
