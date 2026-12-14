@@ -783,7 +783,7 @@ namespace AntigravityAura
             sb.Append("    rafId = 0;\n");
             sb.Append("    pending.forEach(node => processNode(node));\n");
             sb.Append("    pending.clear();\n");
-            sb.Append("    /* effort slider added in v2.0.0 */\n");
+            sb.Append("    enhanceModelMenus();\n");
             sb.Append("  }\n");
             sb.Append("  function schedule(node) {\n");
             sb.Append("    pending.add(node);\n");
@@ -802,7 +802,7 @@ namespace AntigravityAura
             sb.Append("  function start() {\n");
             sb.Append("    if (!document.body) { setTimeout(start, 80); return; }\n");
             sb.Append("    processNode(document.body);\n");
-            sb.Append("    /* effort slider added in v2.0.0 */\n");
+            sb.Append("    enhanceModelMenus();\n");
             sb.Append("    observer.observe(document.body, { childList: true, subtree: true, characterData: true });\n");
             sb.Append("    document.addEventListener('click', onDocClick, true);\n");
             sb.Append("  }\n");
