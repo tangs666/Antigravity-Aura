@@ -27,6 +27,7 @@ namespace AntigravityAura
         [DataMember(Name = "level")] public int? Level { get; set; }
         [DataMember(Name = "x")] public double? X { get; set; }
         [DataMember(Name = "y")] public double? Y { get; set; }
+        [DataMember(Name = "confirm")] public bool? Confirm { get; set; }
     }
 
     public class AuraApp : Application
@@ -50,6 +51,7 @@ namespace AntigravityAura
         public static void Main(string[] args)
         {
             bool withAg = false;
+            bool runUninstall = false;
             if (args != null)
             {
                 foreach (string a in args)
@@ -57,9 +59,19 @@ namespace AntigravityAura
                     if (string.Equals(a, "--with-antigravity", StringComparison.OrdinalIgnoreCase))
                     {
                         withAg = true;
-                        break;
+                    }
+                    else if (string.Equals(a, "--uninstall", StringComparison.OrdinalIgnoreCase))
+                    {
+                        runUninstall = true;
                     }
                 }
+            }
+
+            if (runUninstall)
+            {
+                AuraConfig uCfg = AuraConfig.Load();
+                UninstallHelper.ShowInteractiveUninstallDialog(uCfg, null);
+                return;
             }
 
             if (withAg)
@@ -185,6 +197,7 @@ namespace AntigravityAura
             menu.Items.Add("主题：◈ 纯粹流光星河", null, (s, e) => SetThemeFromTray("aurora"));
             menu.Items.Add("主题：☾ 黑洞视界奇点", null, (s, e) => SetThemeFromTray("moonlight"));
             menu.Items.Add(new WinForms.ToolStripSeparator());
+            menu.Items.Add("🗑 一键卸载（保留反重力本体）", null, (s, e) => Dispatcher.Invoke(new Action(() => UninstallHelper.ShowInteractiveUninstallDialog(_config, ExitApp))));
             menu.Items.Add("✕ 退出 Antigravity Aura", null, (s, e) => Dispatcher.Invoke(new Action(ExitApp)));
 
             _trayIcon.ContextMenuStrip = menu;
@@ -346,6 +359,21 @@ namespace AntigravityAura
                     if (cmd != null && !string.IsNullOrEmpty(cmd.Action))
                     {
                         string act = cmd.Action.ToLowerInvariant();
+                        if (act == "uninstall_preview")
+                        {
+                            var prev = UninstallHelper.BuildPreview(_config);
+                            return UninstallHelper.ToJson(prev);
+                        }
+                        if (act == "uninstall_execute")
+                        {
+                            if (!cmd.Confirm.HasValue || !cmd.Confirm.Value)
+                            {
+                                statusCode = 400;
+                                return "{\"ok\":false,\"error\":\"卸载前必须先确认：请传入 confirm=true\"}";
+                            }
+                            var uRes = UninstallHelper.ExecuteUninstall(_config);
+                            return UninstallHelper.ToJson(uRes);
+                        }
                         Dispatcher.Invoke(new Action(() =>
                         {
                             switch (act)

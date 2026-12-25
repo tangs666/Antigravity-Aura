@@ -116,7 +116,7 @@ def handle_message(msg, use_content_length):
             },
             {
                 "name": "aura_control",
-                "description": "Control Antigravity Aura (replay_intro, set_theme, set_opacity, set_effect_level, set_piggy, reset_piggy, set_subtitles, set_enabled, show_panel, quit).",
+                "description": "Control Antigravity Aura (replay_intro, set_theme, set_opacity, set_effect_level, set_piggy, reset_piggy, set_subtitles, set_enabled, show_panel, uninstall_preview, uninstall_execute, quit).",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -125,6 +125,7 @@ def handle_message(msg, use_content_length):
                         "value": {"type": "number"},
                         "level": {"type": "integer"},
                         "enabled": {"type": "boolean"},
+                        "confirm": {"type": "boolean"},
                         "x": {"type": "number"},
                         "y": {"type": "number"},
                         "path": {"type": "string"},

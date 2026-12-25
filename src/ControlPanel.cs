@@ -501,6 +501,12 @@ namespace AntigravityAura
                 _overlay.ApplyConfig();
             }, false));
 
+            stack.Children.Add(MakeActionButton("🗑  一键卸载自建插件与配置（保留本体与备份）", () =>
+            {
+                Hide();
+                UninstallHelper.ShowInteractiveUninstallDialog(_config, _onExit);
+            }, false, true));
+
             stack.Children.Add(MakeActionButton("✕  退出 Antigravity Aura", () =>
             {
                 Hide();

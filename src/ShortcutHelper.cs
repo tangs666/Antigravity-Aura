@@ -80,6 +80,83 @@ namespace AntigravityAura
             return okDesktop || okStartMenu;
         }
 
+        public static bool ReadShortcut(string lnkPath, out string targetPath, out string arguments)
+        {
+            targetPath = "";
+            arguments = "";
+            if (string.IsNullOrEmpty(lnkPath) || !File.Exists(lnkPath)) return false;
+
+            object shell = null;
+            object shortcut = null;
+            try
+            {
+                Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+                if (shellType == null) return false;
+                shell = Activator.CreateInstance(shellType);
+
+                shortcut = shellType.InvokeMember("CreateShortcut",
+                    BindingFlags.InvokeMethod, null, shell, new object[] { lnkPath });
+                if (shortcut == null) return false;
+
+                Type scType = shortcut.GetType();
+                object tObj = scType.InvokeMember("TargetPath", BindingFlags.GetProperty, null, shortcut, null);
+                object aObj = scType.InvokeMember("Arguments", BindingFlags.GetProperty, null, shortcut, null);
+                targetPath = tObj as string ?? "";
+                arguments = aObj as string ?? "";
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                try { if (shortcut != null && Marshal.IsComObject(shortcut)) Marshal.ReleaseComObject(shortcut); } catch { }
+                try { if (shell != null && Marshal.IsComObject(shell)) Marshal.ReleaseComObject(shell); } catch { }
+            }
+        }
+
+        public static bool RestoreSingleShortcut(string lnkPath, string backupLnkPath, AuraConfig cfg, out string detail)
+        {
+            detail = "";
+            string agPath = (!string.IsNullOrEmpty(cfg.AntigravityPath) && File.Exists(cfg.AntigravityPath))
+                ? cfg.AntigravityPath
+                : AuraConfig.GetDefaultAntigravityPath();
+            if (string.IsNullOrEmpty(agPath) || !File.Exists(agPath))
+            {
+                detail = "未找到官方 Antigravity.exe，无法重建原版快捷方式: " + agPath;
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(backupLnkPath) && File.Exists(backupLnkPath))
+            {
+                string bTarget, bArgs;
+                if (ReadShortcut(backupLnkPath, out bTarget, out bArgs) &&
+                    bTarget.IndexOf("Antigravity.exe", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                    bTarget.IndexOf("AntigravityAura", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    bArgs.IndexOf("remote-debugging-port", StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    try
+                    {
+                        File.Copy(backupLnkPath, lnkPath, true);
+                        detail = "已从原版备份恢复快捷方式（指向官方 Antigravity.exe，无附加参数）";
+                        return true;
+                    }
+                    catch (Exception ex)
+                    {
+                        detail = "从备份复制失败: " + ex.Message;
+                        return false;
+                    }
+                }
+            }
+
+            string agDir = Path.GetDirectoryName(agPath);
+            string iconLoc = agPath + ",0";
+            bool ok = WriteShortcut(lnkPath, agPath, "", agDir, iconLoc, "Antigravity");
+            detail = ok ? "已重建指向官方 Antigravity.exe 的纯净快捷方式（无附加参数）" : "写入官方快捷方式失败（可能无权限或文件被占用）";
+            return ok;
+        }
+
         private static void BackupIfExists(string srcLnk, string dstBackup)
         {
             try
