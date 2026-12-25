@@ -35,7 +35,6 @@ namespace AntigravityAura
         private AuraConfig _config;
         private OverlayWindow _overlay;
         private ControlPanelWindow _panel;
-        private CdpTranslator _translator;
         private WinForms.NotifyIcon _trayIcon;
         private TcpListener _tcpListener;
         private Thread _httpThread;
@@ -127,12 +126,6 @@ namespace AntigravityAura
                 }
                 string extraArgs = string.Join(" ", extraList.ToArray());
 
-                if (cfg.ChineseUiEnabled && extraArgs.IndexOf("--remote-debugging-port", StringComparison.OrdinalIgnoreCase) < 0)
-                {
-                    string cdpFlag = "--remote-debugging-port=" + cfg.CdpPort;
-                    extraArgs = string.IsNullOrEmpty(extraArgs) ? cdpFlag : (cdpFlag + " " + extraArgs);
-                }
-
                 bool hasVisibleWindow = Win32Interop.FindAntigravityWindow((uint)Process.GetCurrentProcess().Id) != IntPtr.Zero;
                 if ((!hasVisibleWindow || extraArgs.Length > 0) &&
                     !string.IsNullOrEmpty(cfg.AntigravityPath) &&
@@ -157,10 +150,8 @@ namespace AntigravityAura
             AutoStartHelper.SyncRegistry(false);
 
             _overlay = new OverlayWindow(_config, _instantSplash);
-            _translator = new CdpTranslator(_config);
-            _translator.Start();
 
-            _panel = new ControlPanelWindow(_config, _overlay, _translator, ExitApp);
+            _panel = new ControlPanelWindow(_config, _overlay, ExitApp);
             _overlay.ConfigMutated += () =>
             {
                 if (_panel != null) _panel.SyncFromConfig();
@@ -455,10 +446,9 @@ namespace AntigravityAura
                                     }
                                     break;
                                 case "set_chinese_ui":
-                                    // 官方已内置中文汉化，旧自制汉化已停用归档，不再允许重新启用
+                                    // 官方已内置中文汉化，且已彻底移除调试端口与注入模块
                                     _config.ChineseUiEnabled = false;
                                     _config.Save();
-                                    if (_translator != null) _translator.NotifyConfigChanged();
                                     break;
                                 case "reset_custom":
                                     _config.CustomIntroPath = "";
@@ -502,7 +492,6 @@ namespace AntigravityAura
         private void ExitApp()
         {
             _running = false;
-            try { if (_translator != null) _translator.Stop(); } catch { }
             try { if (_tcpListener != null) _tcpListener.Stop(); } catch { }
             try
             {

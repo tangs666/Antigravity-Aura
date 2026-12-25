@@ -172,7 +172,6 @@ namespace AntigravityAura
     {
         private readonly AuraConfig _config;
         private readonly OverlayWindow _overlay;
-        private readonly CdpTranslator _translator;
         private readonly Action _onExit;
 
         private TextBlock _statusLabel;
@@ -193,11 +192,10 @@ namespace AntigravityAura
         private Button _btnMoonlight;
         private bool _updatingUi = false;
 
-        public ControlPanelWindow(AuraConfig config, OverlayWindow overlay, CdpTranslator translator, Action onExit)
+        public ControlPanelWindow(AuraConfig config, OverlayWindow overlay, Action onExit)
         {
             _config = config;
             _overlay = overlay;
-            _translator = translator;
             _onExit = onExit;
 
             Title = "AntigravityAura 控制面板";
@@ -438,8 +436,8 @@ namespace AntigravityAura
 
             var zhNotice = new TextBlock
             {
-                Text = "ℹ 官方中文已内置：旧自制汉化已停用归档（零冲突）",
-                Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)),
+                Text = "🛡 纯视觉零注入模式：官方中文与原生推理档位直连生效",
+                Foreground = new SolidColorBrush(Color.FromRgb(74, 222, 128)),
                 FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI"),
                 FontSize = 11,
                 Margin = new Thickness(0, 3, 0, 3)

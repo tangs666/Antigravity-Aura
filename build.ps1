@@ -16,7 +16,6 @@ $Sources = @(
     (Join-Path $Src "Win32Interop.cs"),
     (Join-Path $Src "Config.cs"),
     (Join-Path $Src "ShortcutHelper.cs"),
-    (Join-Path $Src "CdpTranslator.cs"),
     (Join-Path $Src "PiggyPetWindow.cs"),
     (Join-Path $Src "VisualThemes.cs"),
     (Join-Path $Src "OverlayWindow.cs"),
