@@ -415,7 +415,10 @@ namespace AntigravityAura
             }
             catch (Exception ex)
             {
-                return new UninstallItemResult { Id = id, Name = name, TargetPath = dirPath, Status = "失败", Detail = ex.Message };
+                string hint = dirPath.IndexOf("antigravity-aura", StringComparison.OrdinalIgnoreCase) >= 0
+                    ? "（原因：Antigravity 正在运行并加载了该插件进程，导致目录被占用；请先关闭 Antigravity 后双击 一键卸载_AntigravityAura.bat 即可完成删除）"
+                    : "";
+                return new UninstallItemResult { Id = id, Name = name, TargetPath = dirPath, Status = "失败", Detail = ex.Message + hint };
             }
         }
 
