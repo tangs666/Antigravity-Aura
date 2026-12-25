@@ -176,7 +176,6 @@ namespace AntigravityAura
         private readonly Action _onExit;
 
         private TextBlock _statusLabel;
-        private TextBlock _zhStatusLabel;
         private GlowingParticleSlider _levelSlider;
         private TextBlock _levelValue;
         private GlowingParticleSlider _opacitySlider;
@@ -185,7 +184,6 @@ namespace AntigravityAura
         private Slider _piggyYSlider;
         private CheckBox _enabledCheck;
         private CheckBox _introCheck;
-        private CheckBox _chineseUiCheck;
         private CheckBox _exitWithAgCheck;
         private CheckBox _piggyCheck;
         private CheckBox _fallbackCheck;
@@ -438,28 +436,15 @@ namespace AntigravityAura
             });
             stack.Children.Add(_introCheck);
 
-            var zhRow = new DockPanel();
-            _chineseUiCheck = MakeToggle("🈶 表层无损中文汉化（零改核心）", (val) =>
+            var zhNotice = new TextBlock
             {
-                _config.ChineseUiEnabled = val;
-                _config.Save();
-                if (_translator != null) _translator.NotifyConfigChanged();
-                SyncFromConfig();
-            });
-            DockPanel.SetDock(_chineseUiCheck, Dock.Left);
-            zhRow.Children.Add(_chineseUiCheck);
-
-            _zhStatusLabel = new TextBlock
-            {
-                Text = "",
+                Text = "ℹ 官方中文已内置：旧自制汉化已停用归档（零冲突）",
                 Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)),
-                FontFamily = new FontFamily("Microsoft YaHei UI"),
-                FontSize = 10.5,
-                VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Right
+                FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI"),
+                FontSize = 11,
+                Margin = new Thickness(0, 3, 0, 3)
             };
-            zhRow.Children.Add(_zhStatusLabel);
-            stack.Children.Add(zhRow);
+            stack.Children.Add(zhNotice);
 
             _exitWithAgCheck = MakeToggle("关闭 Antigravity 时自动退出动画程序", (val) =>
             {
@@ -557,29 +542,9 @@ namespace AntigravityAura
             _updatingUi = true;
             _enabledCheck.IsChecked = _config.Enabled;
             _introCheck.IsChecked = _config.IntroEnabled;
-            _chineseUiCheck.IsChecked = _config.ChineseUiEnabled;
             _exitWithAgCheck.IsChecked = _config.ExitWithAntigravity;
             _piggyCheck.IsChecked = _config.PiggyEnabled;
             _fallbackCheck.IsChecked = _config.FullscreenFallback;
-
-            if (_zhStatusLabel != null)
-            {
-                if (!_config.ChineseUiEnabled)
-                {
-                    _zhStatusLabel.Text = "已关闭";
-                    _zhStatusLabel.Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184));
-                }
-                else if (_translator != null && _translator.IsConnected)
-                {
-                    _zhStatusLabel.Text = "● 已生效";
-                    _zhStatusLabel.Foreground = new SolidColorBrush(Color.FromRgb(74, 222, 128));
-                }
-                else
-                {
-                    _zhStatusLabel.Text = "重启后生效";
-                    _zhStatusLabel.Foreground = new SolidColorBrush(Color.FromRgb(251, 191, 36));
-                }
-            }
 
             _levelSlider.SetValueSilent(_config.EffectLevel);
             UpdateLevelBadge(_config.EffectLevel);

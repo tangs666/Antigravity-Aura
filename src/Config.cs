@@ -85,7 +85,7 @@ namespace AntigravityAura
             AutoStartWithWindows = false;
             AntigravityPath = GetDefaultAntigravityPath();
             ExitWithAntigravity = true;
-            ChineseUiEnabled = true;
+            ChineseUiEnabled = false; // 官方已内置中文汉化，旧自制汉化默认停用
             CdpPort = 19222;
         }
 
@@ -130,7 +130,7 @@ namespace AntigravityAura
                         if (json.IndexOf("PiggyX", StringComparison.Ordinal) < 0) { cfg.PiggyX = 0.78; needsSave = true; }
                         if (json.IndexOf("PiggyY", StringComparison.Ordinal) < 0) { cfg.PiggyY = 0.80; needsSave = true; }
                         if (json.IndexOf("ExitWithAntigravity", StringComparison.Ordinal) < 0) { cfg.ExitWithAntigravity = true; needsSave = true; }
-                        if (json.IndexOf("ChineseUiEnabled", StringComparison.Ordinal) < 0) { cfg.ChineseUiEnabled = true; needsSave = true; }
+                        if (cfg.ChineseUiEnabled) { cfg.ChineseUiEnabled = false; needsSave = true; }
                         if (json.IndexOf("CdpPort", StringComparison.Ordinal) < 0) { cfg.CdpPort = 19222; needsSave = true; }
                         if (string.IsNullOrEmpty(cfg.AntigravityPath) || cfg.AntigravityPath.IndexOf("sandbox.", StringComparison.OrdinalIgnoreCase) >= 0) { cfg.AntigravityPath = GetDefaultAntigravityPath(); needsSave = true; }
                         if (cfg.AutoStartWithWindows) { cfg.AutoStartWithWindows = false; needsSave = true; }
@@ -162,6 +162,7 @@ namespace AntigravityAura
             if (IntroSubtitle2 == null) IntroSubtitle2 = "Ready to rewrite the universe?";
             if (string.IsNullOrEmpty(AntigravityPath) || AntigravityPath.IndexOf("sandbox.", StringComparison.OrdinalIgnoreCase) >= 0) AntigravityPath = GetDefaultAntigravityPath();
             if (CdpPort <= 1024 || CdpPort > 65535) CdpPort = 19222;
+            ChineseUiEnabled = false;
             AutoStartWithWindows = false;
         }
 

@@ -455,12 +455,10 @@ namespace AntigravityAura
                                     }
                                     break;
                                 case "set_chinese_ui":
-                                    if (cmd.Enabled.HasValue)
-                                    {
-                                        _config.ChineseUiEnabled = cmd.Enabled.Value;
-                                        _config.Save();
-                                        if (_translator != null) _translator.NotifyConfigChanged();
-                                    }
+                                    // 官方已内置中文汉化，旧自制汉化已停用归档，不再允许重新启用
+                                    _config.ChineseUiEnabled = false;
+                                    _config.Save();
+                                    if (_translator != null) _translator.NotifyConfigChanged();
                                     break;
                                 case "reset_custom":
                                     _config.CustomIntroPath = "";
